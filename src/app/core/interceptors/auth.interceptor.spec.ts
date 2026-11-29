@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { environment as production } from '../../../environments/environment.prod';
 import { ConnexionResponse } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
 import { authInterceptor, origineApi } from './auth.interceptor';
@@ -178,6 +179,17 @@ describe('origine de l’API (seule à recevoir le jeton)', () => {
   it('apiUrl absolue (npm start, production) : son origine', () => {
     expect(origineApi('http://localhost:8090', 'http://localhost:4200')).toBe('http://localhost:8090');
     expect(origineApi('https://api.batulo.example/', 'https://batulo.example')).toBe('https://api.batulo.example');
+  });
+
+  it('production (Firebase) : le jeton ne part qu’à l’API, jamais au site (traductions) ni à un domaine voisin', () => {
+    const site = 'https://batulop-1149e.web.app';
+    const api = origineApi(production.apiUrl, site);
+    expect(production.production).toBe(true);
+    expect(api).toBe('https://batulo-api-mody-018d95b46299.herokuapp.com');
+    // Sans « / » final : les services écrivent `${apiUrl}/api/…`.
+    expect(production.apiUrl).toBe(api);
+    expect(new URL('i18n/fr.json', `${site}/sondages/3/`).origin).not.toBe(api);
+    expect(new URL('https://autre.herokuapp.com/api/x').origin).not.toBe(api);
   });
 
   it('apiUrl vide (reseau-local, proxy /api) : l’origine de la page, sans exception', () => {

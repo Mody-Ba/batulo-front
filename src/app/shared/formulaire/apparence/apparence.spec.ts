@@ -1,4 +1,5 @@
 import { environment } from '../../../../environments/environment';
+import { environment as production } from '../../../../environments/environment.prod';
 import { urlLogoSure, variablesApparence } from './apparence';
 
 describe('Apparence du formulaire', () => {
@@ -35,6 +36,10 @@ describe('Apparence du formulaire', () => {
     expect(urlLogoSure('http://localhost:4200/api/public/logos/2f1c-9a', '')).toBe('/api/public/logos/2f1c-9a');
     expect(urlLogoSure('http://localhost:8090/api/public/logos/2f1c-9a', '')).toBe('/api/public/logos/2f1c-9a');
     expect(urlLogoSure('javascript:alert(1)', '')).toBeNull();
+    // Production : toujours l'API, même si APP_BASE_URL désigne le site Firebase.
+    for (const recue of ['https://batulop-1149e.web.app/api/public/logos/2f1c', '/api/public/logos/2f1c']) {
+      expect(urlLogoSure(recue, production.apiUrl)).toBe(`${production.apiUrl}/api/public/logos/2f1c`);
+    }
     expect(urlLogoSure('https://api.batulo.example/api/public/logos/2f1c', 'https://api.batulo.example/')).toBe(
       'https://api.batulo.example/api/public/logos/2f1c',
     );

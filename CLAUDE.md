@@ -36,6 +36,23 @@ Frontend Angular de Batulo, plateforme SaaS de sondages (B2B).
 - Liens produits par le backend (courriels, QR des sondages, retour Moosyl) : ils gardent ses propres réglages
   (`localhost:4200`), donc ne s'ouvrent pas tels quels sur le téléphone ; y remplacer `localhost` par l'IP du Mac.
 
+## Déploiement (Firebase Hosting)
+- Site : `https://batulop-1149e.web.app` (projet `batulop-1149e`, `.firebaserc`) ; API :
+  `https://batulo-api-mody-018d95b46299.herokuapp.com` (`environment.prod.ts`, qui remplace `environment.ts` dans la
+  configuration `production`, celle de `ng build` par défaut ; `npm start`, `start:reseau` et les tests ne changent pas).
+- Une fois par poste : `npm install -g firebase-tools`, puis `firebase login`. Vérifier sans publier : `npm run build`
+  puis `firebase emulators:start --only hosting`. Publier : `npm run deploy` (build de production, puis
+  `firebase deploy --only hosting`). Déployer est réservé à l'utilisateur.
+- `firebase.json` : dossier `dist/batulo-front/browser`. Réécriture vers `index.html` des seuls chemins **sans point**
+  (aucune route n'en contient) : un ancien chunk absent donne 404, jamais du HTML gardé un an en cache. Les en-têtes
+  suivent le chemin demandé, pas `index.html` : `no-cache` partout (pages, `i18n/`), puis exceptions après (la dernière
+  règle l'emporte) : `main|chunk|styles-*` et `media/` un an `immutable`, `polices/` (sans hash) 7 jours.
+- Sécurité : nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS, CSP limitée (`frame-ancestors`,
+  `base-uri`, `object-src`, `form-action`) : pas de `script-src`, car index.html contient un script en ligne (CSS critique)
+  et Stripe.js vient de js.stripe.com.
+- Variables du backend à faire pointer sur le site : `CORS_ORIGINS` (sans « / » final), `PUBLIC_FORM_URL` (`…/s`),
+  `RESET_PASSWORD_URL` (`…/reinitialiser-mot-de-passe`), `MOOSYL_URL_RETOUR` (`…/admin/abonnement/paiement-mobile`).
+
 ## Règles techniques
 - Dernière version stable d'Angular (22.x), composants **standalone**, **signals** (`signal`, `computed`,
   `input`, `output`), contrôle de flux `@if/@for/@switch`, **Reactive Forms** (`NonNullableFormBuilder`),
