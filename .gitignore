@@ -39,6 +39,10 @@ testem.log
 /typings
 __screenshots__/
 
+# Firebase CLI
+/.firebase/
+firebase-debug*.log
+
 # System files
 .DS_Store
 Thumbs.db
